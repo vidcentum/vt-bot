@@ -38,7 +38,9 @@ from src.ui_connectors.vt_zulip import message_handlers as zmc
 
 # Log file ../logs
 app_root_ = os.path.dirname(os.path.abspath(__file__))
-log_dir_ = os.path.join(app_root_, '../logs')
+log_dir_ = os.path.join(app_root_, './logs')
+
+# Check if Log dir exists. If not create it.
 if not os.path.exists(log_dir_):
     os.mkdir(log_dir_)
 
