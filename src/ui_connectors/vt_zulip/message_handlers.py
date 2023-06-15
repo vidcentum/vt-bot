@@ -41,4 +41,43 @@ def create_zulip_client():
     # Pass the path to your zuliprc file here.
     z_client = zulip.Client(config_file=settings.Config['vt_zulip']['conf'])
     logger_.info('Zulip client created :: ' + settings.Config['vt_zulip']['conf'])
+    return z_client
+
+
+client = create_zulip_client()
+#Send a stream message
+def send_stream_message(stream_name, topic, content):
+
+    request = {
+        "type": "stream",
+        "to": stream_name,
+        "topic": topic,
+        "content": content,
+    }
+    result = client.send_message(request)
+    logging.warning(result)
+    return result
+
+#Send a direct message
+def send_direct_message(user_id, message_content):
+
+    request = {
+        "type": "private",
+        "to": [user_id],
+        "content": message_content,
+    }
+    result = client.send_message(request)
+    logging.warning(result)
+    return result
+
+#Edit a message
+def edit_message(message_id, new_content):
+
+    request = {
+        "to": [message_id],
+        "content": new_content,
+    }
+    result = client.update_message(request)
+    logging.warning(result)
+    return result
 
