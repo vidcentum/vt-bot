@@ -32,8 +32,13 @@
 """
 import logging
 import zulip
+import time
+import json
 from config import settings
+from typing import Dict, Any
+from collections import OrderedDict
 
+# Setup logging
 logger_ = logging.getLogger('vtBotLogger')
 
 
@@ -44,40 +49,148 @@ def create_zulip_client():
     return z_client
 
 
+# Create the Zulip client
 client = create_zulip_client()
-#Send a stream message
-def send_stream_message(stream_name, topic, content):
 
-    request = {
-        "type": "stream",
-        "to": stream_name,
-        "topic": topic,
-        "content": content,
+
+# Conversion to schema.org json format
+def convert_to_schemaorg(messages: Dict[str, Any]) -> Dict[str, Any]:
+    formatted_messages = []
+    for message in messages['messages']:
+        formatted_message = {
+            "@context": "https://schema.org",
+            "@type": "Message",
+            "sender": message['sender_email'],
+            "dateSent": message['timestamp'],
+            "subject": message['subject'],
+            "content": message['content'],
+            "stream": message['display_recipient'],
+            "id": message['id'],
+        }
+        formatted_messages.append(formatted_message)
+    return {
+        "@context": "https://schema.org",
+        "@type": "DiscussionForumPosting",
+        "messages": formatted_messages
     }
-    result = client.send_message(request)
-    logging.warning(result)
-    return result
 
-#Send a direct message
-def send_direct_message(user_id, message_content):
+class VtZulipDriver:
+    def __init__(self,event_queue,logger):
+        self.event_queue = event_queue
+        self.logger_ = logger
 
-    request = {
-        "type": "private",
-        "to": [user_id],
-        "content": message_content,
-    }
-    result = client.send_message(request)
-    logging.warning(result)
-    return result
+    # Send a stream message
+    @staticmethod
+    def send_stream_message(stream_name, topic, content):
+        if client is None:
+            logging.error("Failed to create Zulip client")
+            return
 
-#Edit a message
-def edit_message(message_id, new_content):
+        request = {
+            "type": "stream",
+            "to": stream_name,
+            "topic": topic,
+            "content": content,
+        }
+        result = client.send_message(request)
+        if result["result"] == "success":
+            logging.info("Stream message sent successfully")
+        else:
+            logging.warning(result)
+        return result
 
-    request = {
-        "to": [message_id],
-        "content": new_content,
-    }
-    result = client.update_message(request)
-    logging.warning(result)
-    return result
+    # Send a direct message
+    @staticmethod
+    def send_direct_message(user_id, message_content):
+        if client is None:
+            logging.error("Failed to create Zulip client")
+            return
 
+        request = {
+            "type": "private",
+            "to": [user_id],
+            "content": message_content,
+        }
+        result = client.send_message(request)
+        if result["result"] == "success":
+            logging.info("Direct message sent successfully")
+        else:
+            logging.warning(result)
+        return result
+
+    # Edit a message
+    @staticmethod
+    def edit_message(message_id, new_content):
+        if client is None:
+            logging.error("Failed to create Zulip client")
+            return
+
+        request = {
+            "to": [message_id],
+            "content": new_content,
+        }
+        result = client.update_message(request)
+        if result["result"] == "success":
+            logging.info("Message edited successfully")
+        else:
+            logging.warning(result)
+
+        return result
+
+    # Get Messages
+    @staticmethod
+    def get_messages(sender: str, stream: str, num_messages: int = 100) -> Dict[str, Any]:
+        if client is None:
+            logging.error("Failed to create Zulip client")
+            return {}
+        logging.info(f"Fetching {num_messages} messages sent by '{sender}' to the stream '{stream}'")
+        # Get the last 'num_messages' sent by 'sender' to the 'stream'
+        request: Dict[str, Any] = {
+            "anchor": "newest",
+            "num_before": num_messages,
+            "num_after": 0,
+            "narrow": [
+                {"operator": "sender", "operand": sender},
+                {"operator": "stream", "operand": stream},
+            ],
+        }
+        result = client.get_messages(request)
+        if result["result"] == "success":
+            logging.info(f"Successfully fetched {len(result['messages'])} messages")
+        else:
+            logging.warning(result)
+        return convert_to_schemaorg(result)
+
+    # Get all messages
+    @staticmethod
+    def get_all_messages(num_messages: int = 100) -> [Dict[str, Any]]:
+        if client is None:
+            logging.error("Failed to create Zulip client")
+            return {}
+        logging.info(f"Fetching {num_messages} messages from all senders and streams")
+        # Get the last 'num_messages' from all senders and streams
+        request: Dict[str, Any] = {
+            "anchor": "newest",
+            "num_before": num_messages,
+            "num_after": 0,
+            "narrow": [],
+        }
+        result = client.get_messages(request)
+        if result["result"] == "success":
+            logging.info(f"Successfully fetched {len(result['messages'])} messages")
+        else:
+            logging.warning(result)
+        formatted_result =  convert_to_schemaorg(result)
+
+class GetMsgQueue(object):
+    def __init__(self):
+        self.queue = OrderedDict()
+
+    def time_handler(self):
+        while True:
+            self.get_all_messages()
+            time.sleep(300)
+
+    def start(self):
+        # Start the time handler
+        self.time_handler()

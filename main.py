@@ -33,8 +33,14 @@
 
 import os
 import logging
+import queue
+import threading
+import time
+import subprocess
+from threading import Lock
 from logging.config import fileConfig as vtLogCfg
 from src.ui_connectors.vt_zulip import message_handlers as zmc
+from src.ui_connectors.vt_zulip.message_handlers import VtZulipDriver
 
 # Log file ../logs
 app_root_ = os.path.dirname(os.path.abspath(__file__))
@@ -50,12 +56,41 @@ vtLogCfg(app_root_ + '/config/logging.conf')
 # Instantiate Bot Logger
 logger_ = logging.getLogger('vtBotLogger')
 
+# Create thread for vt_zulip_driver
+vt_zulip_driver_thread_ = None
+vt_zulip_driver_thread_lock_ = Lock()
+
+# Create thread for vt_context_miner
+vt_context_miner_thread_ = None
+vt_context_miner_thread_lock_ = Lock()
+
+# Create thread for vt_dt
+vt_dt_thread_ = None
+vt_dt_thread_lock_ = Lock()
+
+get_all_messages_queue_ = queue.Queue
+
 
 def test_z_handlers():
     zmc.create_zulip_client()
     logger_.info('Init completed.')
 
 
+def vt_zulip_driver_thread_fn():
+    while True:
+        vt_zulip_driver = VtZulipDriver(get_all_messages_queue_, logger_)
+        logger_.info('Starting Vt Zulip Driver.')
+        vt_zulip_driver.get_all_messages()
+        logger_.error('Vt Zulip Driver restarted.')
+        time.sleep(300)
+
+
+with vt_zulip_driver_thread_lock_:
+    if vt_zulip_driver_thread_ is None:
+        vt_zulip_driver_thread_ = threading.Thread(target=vt_zulip_driver_thread_fn())
+        vt_zulip_driver_thread_.start()
+
 # Press the green button in the gutter to run the script.
 if __name__ == '__main__':
     test_z_handlers()
+    vt_zulip_driver_thread_fn()

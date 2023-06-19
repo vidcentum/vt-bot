@@ -32,6 +32,7 @@
 """
 import logging
 import zulip
+import json
 from src.ui_connectors.vt_zulip.message_handlers import create_zulip_client
 
 logger_ = logging.getLogger('vtBotLogger')
@@ -40,23 +41,37 @@ client = create_zulip_client()
 
 # Add an emoji reaction
 def add_emoji(message_id, emoji_name):
+    if client is None:
+        logging.error("Failed to create Zulip client")
+        return
+
     request = {
         "message_id": [message_id],
         "emoji_name": emoji_name,
     }
     result = client.add_reaction(request)
-    logging.warning(result)
+    if result["result"] == "success":
+        logging.info("Reaction added successfully")
+    else:
+        logging.warning(result)
+
     return result
 
 
 # Remove an emoji reaction
 def remove_emoji(message_id, emoji_name):
+    if client is None:
+        logging.error("Failed to create Zulip client")
+        return
     request = {
         "message_id": [message_id],
         "emoji_name": emoji_name,
     }
     result = client.remove_reaction(request)
-    logging.warning(result)
+    if result["result"] == "success":
+        logging.info("Reaction removed successfully")
+    else:
+        logging.warning(result)
+
     return result
 
-# add_emoji(36561408,"octopus")
