@@ -110,7 +110,7 @@ def vt_context_miner_thread_fn():
 # Define the inference engine thread function
 def vt_inference_engine_thread_fn():
     while True:
-        inference_engine = VtInferenceEngine(queue_collection)
+        inference_engine = VtInferenceEngine(queue_collection, logger_)
         logger_.info('Starting Vt Inference Engine')
         inference_engine.run()
         logger_.error('Vt Inference Engine restarted')
