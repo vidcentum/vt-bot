@@ -1,15 +1,17 @@
 import json
 
 class VtContextMiner:
-    def init(self, queue_collection):
+    def __init__(self, queue_collection, logger):
         self.myQ = queue_collection["VtContextMiner"]
         self.dtQ = queue_collection["VtInferenceEngine"]
+        self.logger_ = logger
 
     def miner(inputStr):
         #extract context
+        pass
 
     def json_string(json_object):
-        #Get string from json object
+        pass
 
     def run(self):
         while True:
