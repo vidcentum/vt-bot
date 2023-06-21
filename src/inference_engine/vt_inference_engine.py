@@ -2,7 +2,7 @@ from queue import Queue
 
 class VtInferenceEngine():
 
-    def __init__(self, logger, queue_collection):
+    def __init__(self, queue_collection, logger):
         self.logger_ = logger
         
         # this Queue object will be receiving context from the Context Miner
