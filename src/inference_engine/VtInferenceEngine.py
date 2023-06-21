@@ -3,7 +3,11 @@ from queue import Queue
 class VtInferenceEngine():
 
     def __init__(self, queue_collection):
+
+        # this Queue object will be receiving context from the Context Miner
         self.VtInferenceEngine_Q_: Queue = queue_collection['DtStub']
+
+        # this Queue object will be used to send objects to the Zulip Driver
         self.VtZulipDriver_Q_: Queue = queue_collection['VtZulipDriver']
 
     def run(self):
