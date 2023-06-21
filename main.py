@@ -91,7 +91,7 @@ queue_collection = {'VtZulipDriver': vt_zulip_driver_queue_,
 # Define zulip driver thread function
 def vt_zulip_driver_thread_fn():
     while True:
-        vt_zulip_driver = VtZulipDriver(vt_zulip_driver_queue_, logger_)
+        vt_zulip_driver = VtZulipDriver(queue_collection, logger_)
         logger_.info('Starting Vt Zulip Driver')
         vt_zulip_driver.run1()
         logger_.error('Vt Zulip Driver restarted')
@@ -101,7 +101,7 @@ def vt_zulip_driver_thread_fn():
 # Define the context miner thread function
 def vt_context_miner_thread_fn():
     while True:
-        vt_context_miner = VtContextMiner(vt_context_miner_queue_)
+        vt_context_miner = VtContextMiner(queue_collection)
         logger_.info('Starting Vt Context Miner')
         vt_context_miner.run()
         logger_.error('Vt Context Miner restarted')
@@ -110,7 +110,7 @@ def vt_context_miner_thread_fn():
 # Define the inference engine thread function
 def vt_inference_engine_thread_fn():
     while True:
-        inference_engine = VtInferenceEngine(vt_inference_engine_queue_)
+        inference_engine = VtInferenceEngine(queue_collection)
         logger_.info('Starting Vt Inference Engine')
         inference_engine.run()
         logger_.error('Vt Inference Engine restarted')
@@ -120,7 +120,7 @@ def vt_inference_engine_thread_fn():
 # Define zulip responder thread function
 def z_responder_thread_fn():
     while True:
-        z_responder = VtZulipDriver(vt_zulip_driver_queue_, logger_)
+        z_responder = VtZulipDriver(queue_collection, logger_)
         logger_.info('Starting Zulip Responder')
         z_responder.run2()
         logger_.error('Zulip Responder restarted')
