@@ -170,6 +170,7 @@ with vt_inference_engine_thread_lock_:
 with z_responder_thread_lock_:
     if z_responder_thread_ is not None:
         z_responder_thread_.join()
+        
 def test_z_handlers():
     zmc.create_zulip_client()
     logger_.info('Init completed.')
