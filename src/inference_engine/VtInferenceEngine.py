@@ -2,7 +2,8 @@ from queue import Queue
 
 class VtInferenceEngine():
 
-    def __init__(self, queue_collection):
+    def __init__(self, logger):
+        self.logger_ = logger
 
         # this Queue object will be receiving context from the Context Miner
         self.VtInferenceEngine_Q_: Queue = queue_collection['DtStub']
