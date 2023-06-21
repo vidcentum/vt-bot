@@ -1,8 +1,9 @@
 from queue import Queue
+import logging
 
 class VtInferenceEngine():
 
-    def __init__(self, queue_collection, logger):
+    def __init__(self, queue_collection: dict[str, Queue], logger):
         self.logger_ = logger
         
         # this Queue object will be receiving context from the Context Miner
