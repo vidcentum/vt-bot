@@ -101,7 +101,7 @@ def vt_zulip_driver_thread_fn():
 # Define the context miner thread function
 def vt_context_miner_thread_fn():
     while True:
-        vt_context_miner = VtContextMiner(queue_collection)
+        vt_context_miner = VtContextMiner(queue_collection, logger_)
         logger_.info('Starting Vt Context Miner')
         vt_context_miner.run()
         logger_.error('Vt Context Miner restarted')
