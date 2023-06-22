@@ -32,11 +32,11 @@
 """
 
 from queue import Queue
-import logging
+from logging import Logger
 
 class VtInferenceEngine():
     
-    def __init__(self, queue_collection: dict[str, Queue], logger: logging.Logger):
+    def __init__(self, queue_collection: dict[str, Queue], logger: Logger):
 
         # this is the logger object instantiated in the main file and passed to the stub
         self.logger_ = logger
