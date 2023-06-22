@@ -49,11 +49,15 @@ class VtContextMiner:
         pass
 
     def run(self):
+<<<<<<< HEAD
+
+=======
         
         if (self.myQ == None or self.dtQ == None):
             #exception for uninitialised queues
             return
             
+>>>>>>> d0c0c536e2364c8fe9e2a9a8371bce747226d004
         while True:
             # m is a JSON (string)
             m_sz = self.myQ.get()
@@ -67,4 +71,9 @@ class VtContextMiner:
             # M_sz is JSON (Schema.org)
             M_sz = self.miner(mm_sz)
 
+<<<<<<< HEAD
+            self.dtQ.asyncSend(M_sz)
+
+=======
             self.dtQ.put(M_sz)
+>>>>>>> d0c0c536e2364c8fe9e2a9a8371bce747226d004
