@@ -39,7 +39,7 @@ import time
 from threading import Lock
 from logging.config import fileConfig as vtLogCfg
 from src.ui_connectors.vt_zulip import message_handlers as zmc
-from src.bot.bot_handler import VtZulipDriver
+from src.ui_connectors.vt_zulip.bot_handler import VtZulipDriver
 from src.context_miner.context_miner import VtContextMiner
 from src.inference_engine.vt_inference_engine import VtInferenceEngine
 
@@ -82,10 +82,14 @@ vt_context_miner_queue_ = queue.Queue()
 # Queue for inference_engine
 vt_inference_engine_queue_ = queue.Queue()
 
+# Queue for z_responder
+z_responder_queue_ = queue.Queue()
+
 # Define queue_collection dictionary
 queue_collection = {'VtZulipDriver': vt_zulip_driver_queue_,
                     'VtContextMiner': vt_context_miner_queue_,
-                    'DtStub': vt_inference_engine_queue_}
+                    'VtInferenceEngine': vt_inference_engine_queue_,
+                    'VtZResponder': z_responder_queue_}
 
 
 # Define zulip driver thread function
@@ -93,7 +97,7 @@ def vt_zulip_driver_thread_fn():
     while True:
         vt_zulip_driver = VtZulipDriver(queue_collection, logger_)
         logger_.info('Starting Vt Zulip Driver')
-        vt_zulip_driver.run1()
+        vt_zulip_driver.run()
         logger_.error('Vt Zulip Driver restarted')
         time.sleep(3)
 
@@ -117,12 +121,12 @@ def vt_inference_engine_thread_fn():
         time.sleep(3)
 
 
-# Define zulip responder thread function
+#Define zulip responder thread function
 def z_responder_thread_fn():
     while True:
         z_responder = VtZulipDriver(queue_collection, logger_)
         logger_.info('Starting Zulip Responder')
-        z_responder.run2()
+        z_responder.run()
         logger_.error('Zulip Responder restarted')
         time.sleep(3)
 

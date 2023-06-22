@@ -40,7 +40,7 @@ class VtInferenceEngine():
         self.logger_ = logger
         
         # this Queue object will be receiving context from the Context Miner
-        self.VtInferenceEngine_Q_: Queue = queue_collection['DtStub']
+        self.VtInferenceEngine_Q_: Queue = queue_collection['VtInferenceEngine']
 
         # this Queue object will be used to send objects to the Zulip Driver
         self.VtZulipDriver_Q_: Queue = queue_collection['VtZulipDriver']
