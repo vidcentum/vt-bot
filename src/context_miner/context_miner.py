@@ -32,11 +32,13 @@
 """
 
 import json
+from queue import Queue
+from typing import Dict
 
 class VtContextMiner:
-    def __init__(self, queue_collection, logger):
-        self.myQ = queue_collection["VtContextMiner"]
-        self.dtQ = queue_collection["VtInferenceEngine"]
+    def __init__(self, queue_collection: Dict[str, Queue], logger):
+        self.myQ: Queue = queue_collection["VtContextMiner"]
+        self.dtQ: Queue = queue_collection["DtStub"]
         self.logger_ = logger
 
     def miner(inputStr):
@@ -47,10 +49,18 @@ class VtContextMiner:
         pass
 
     def run(self):
+<<<<<<< HEAD
 
+=======
+        
+        if (self.myQ == None or self.dtQ == None):
+            #exception for uninitialised queues
+            return
+            
+>>>>>>> d0c0c536e2364c8fe9e2a9a8371bce747226d004
         while True:
             # m is a JSON (string)
-            m_sz = self.myQ.read()
+            m_sz = self.myQ.get()
 
             # Perform message manipulation or processing here
             m_j = json.load(m_sz)
@@ -61,5 +71,9 @@ class VtContextMiner:
             # M_sz is JSON (Schema.org)
             M_sz = self.miner(mm_sz)
 
+<<<<<<< HEAD
             self.dtQ.asyncSend(M_sz)
 
+=======
+            self.dtQ.put(M_sz)
+>>>>>>> d0c0c536e2364c8fe9e2a9a8371bce747226d004
