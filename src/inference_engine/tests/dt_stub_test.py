@@ -1,8 +1,10 @@
-from src.inference_engine.vt_inference_engine import VtInferenceEngine
 from queue import Queue
 import threading
 import logging
 import time
+import sys
+sys.path.append('/home/garth/WSL_files/PS/vt-bot/src/inference_engine')
+from vt_inference_engine import VtInferenceEngine
 
 logger_ = logging.getLogger('vtBotLogger')
 
@@ -12,23 +14,31 @@ vt_context_miner_queue_ = Queue()
 vt_inference_engine_queue_ = Queue()
 queue_collection = {'VtZulipDriver': vt_zulip_driver_queue_,
                     'VtContextMiner': vt_context_miner_queue_,
-                    'DtStub': vt_inference_engine_queue_}
+                    'VtInferenceEngine': vt_inference_engine_queue_}
 
 
-# Function for the thread to target
+# Function for the thread to target, this will not run infinitely, only to see if the transfer between threads is taking place
 def vt_inference_engine_thread_fn():
-    while True:
         inference_engine = VtInferenceEngine(queue_collection, logger_)
         logger_.info('Starting Vt Inference Engine')
         inference_engine.run()
-        logger_.error('Vt Inference Engine restarted')
-        time.sleep(3)
 
 
 
 vt_inference_engine_thread_ = threading.Thread(target=vt_inference_engine_thread_fn)
 vt_inference_engine_thread_.start()
 
+# using the main thread to send a dummy input to the stub and checking if that dummy input reaches the Zulip Driver queue
 time.sleep(2)
-vt_inference_engine_queue_.put("hello")
-print(vt_zulip_driver_queue_.get())
+dummy_input = "hello!"
+vt_inference_engine_queue_.put(dummy_input)
+if (vt_zulip_driver_queue_.get(timeout=2) == dummy_input):
+    # if the zulip driver queue gets the dummy input then the test was successful
+    print("Stub is working!")
+else:
+    # a timeout of 2 seconds has been given to the get function in the if statement, this means that if the dummy innput doesn't reach the zulip driver within those 2 seconds then the stub has failed
+    print("Stub failed!")
+# closing the stub by sending a signal through the main thread
+time.sleep(1)
+vt_inference_engine_queue_.put("quit")
+vt_inference_engine_thread_.join()
