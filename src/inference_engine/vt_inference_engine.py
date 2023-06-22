@@ -75,5 +75,5 @@ class VtInferenceEngine():
             some processing ends here, for now we are returning the context as is to the zulip driver
             """
 
-            # send the processed
+            # send the processed data to the zulip driver
             self.VtZulipDriver_Q_.put(processed_output)
