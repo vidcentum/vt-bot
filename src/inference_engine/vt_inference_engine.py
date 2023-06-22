@@ -55,7 +55,7 @@ class VtInferenceEngine():
 
         # checking if the queues have been initialised before proceeding
         if (self.VtInferenceEngine_Q_==None or self.VtZulipDriver_Q_==None):
-            # TODO handle exception for uninitialised or wrongly queues
+            # TODO handle exception for uninitialised or wrongly initialised queues
             return
 
         while True:
