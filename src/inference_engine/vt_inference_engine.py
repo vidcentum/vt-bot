@@ -54,6 +54,11 @@ class VtInferenceEngine():
 
         while True:
             context = self.VtInferenceEngine_Q_.get()
+
+            # closing the stub if recieved "quit"
+            if (context == "quit"):
+                break
+
             # TODO logging
             # some processing happens here
             self.VtZulipDriver_Q_.put(context)
