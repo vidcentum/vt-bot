@@ -47,6 +47,7 @@ class VtContextMiner:
         pass
 
     def run(self):
+
         while True:
             # m is a JSON (string)
             m_sz = self.myQ.read()
@@ -61,3 +62,4 @@ class VtContextMiner:
             M_sz = self.miner(mm_sz)
 
             self.dtQ.asyncSend(M_sz)
+
