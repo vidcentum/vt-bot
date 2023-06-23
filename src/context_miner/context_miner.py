@@ -50,7 +50,6 @@ class VtContextMiner:
 
     def run(self):
 
-        
         if (self.myQ == None or self.dtQ == None):
             #exception for uninitialised queues
             return
