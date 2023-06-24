@@ -32,26 +32,48 @@
 """
 
 from queue import Queue
-import logging
+from logging import Logger
 
 class VtInferenceEngine():
+    
+    def __init__(self, queue_collection: dict[str, Queue], logger: Logger):
 
-    def __init__(self, queue_collection: dict[str, Queue], logger):
+        # this is the logger object instantiated in the main file and passed to the stub
         self.logger_ = logger
+        # TODO logging all activity correctly
         
+        # TODO create a config file with all of the relevant names for the queues and then read from the config file instead of hardcoding the names
+
         # this Queue object will be receiving context from the Context Miner
-        self.VtInferenceEngine_Q_: Queue = queue_collection['VtInferenceEngine']
+        self.VtInferenceEngine_Q_ = queue_collection['VtInferenceEngine']
 
         # this Queue object will be used to send objects to the Zulip Driver
-        self.VtZulipDriver_Q_: Queue = queue_collection['VtZulipDriver']
-
+        self.VtZulipDriver_Q_ = queue_collection['VtZulipDriver']
+        
+        
     def run(self):
+
+        # checking if the queues have been initialised before proceeding
         if (self.VtInferenceEngine_Q_==None or self.VtZulipDriver_Q_==None):
-            # TODO handle exception for uninitialised queues
+            # TODO handle exception for uninitialised or wrongly initialised queues
             return
 
         while True:
+
+            # using a blocking get function to receive input from the context miner through the queue
             context = self.VtInferenceEngine_Q_.get()
-            # TODO logging
-            # some processing happens here
-            self.VtZulipDriver_Q_.put(context)
+
+            # closing the stub if recieved "quit"
+            if (context == "quit"):
+                break
+
+            """
+            some processing starts here, for now we are returning the context as is to the zulip driver
+            """
+            processed_output = context
+            """
+            some processing ends here, for now we are returning the context as is to the zulip driver
+            """
+
+            # send the processed data to the zulip driver
+            self.VtZulipDriver_Q_.put(processed_output)
