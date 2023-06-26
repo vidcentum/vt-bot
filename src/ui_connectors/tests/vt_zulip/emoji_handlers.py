@@ -30,35 +30,33 @@
 # */
 # /*========================END LICENSE NOTICE========================*/
 """
-import sched
-import time
-from src.ui_connectors.vt_zulip.message_handlers import get_all_messages
+import logging
+import zulip
+from src.ui_connectors.tests.vt_zulip.message_handlers import create_zulip_client
 
-class VtZulipDriver:
+logger_ = logging.getLogger('vtBotLogger')
+client = create_zulip_client()
 
-    def __init__(self,queue_collection, logger):
-        self.logger_ = logger
-        self.zulip_driver_queue = queue_collection['VtZulipDriver']
-        self.context_miner_queue = queue_collection['VtContextMiner']
-        self.scheduler = sched.scheduler(time.time, time.sleep)
 
-        # Start the periodic timer for fetching messages
-        self.time_handler()
+# Add an emoji reaction
+def add_emoji(message_id, emoji_name):
+    request = {
+        "message_id": [message_id],
+        "emoji_name": emoji_name,
+    }
+    result = client.add_reaction(request)
+    logging.warning(result)
+    return result
 
-    def time_handler(self):
 
-        self.run()
+# Remove an emoji reaction
+def remove_emoji(message_id, emoji_name):
+    request = {
+        "message_id": [message_id],
+        "emoji_name": emoji_name,
+    }
+    result = client.remove_reaction(request)
+    logging.warning(result)
+    return result
 
-        # Schedule the next message fetch after 5 minutes
-        self.scheduler.enter(300, 1, self.time_handler)
 
-        # Run the scheduler
-        self.scheduler.run()
-
-    def run(self):
-        # Get message from zulip
-        messages = get_all_messages()
-
-        # Pass messages to the context miner queue
-        for message in messages:
-            self.context_miner_queue.put(message)
