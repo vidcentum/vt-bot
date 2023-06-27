@@ -32,11 +32,6 @@
 """
 import queue
 
-vt_zulip_driver_queue_ = queue.Queue()
-vt_context_miner_queue_ = queue.Queue()
-vt_inference_engine_queue_ = queue.Queue()
-z_responder_queue_ = queue.Queue()
-
 # Application Configuration
 Config = {
     'vt_zulip':
@@ -44,12 +39,14 @@ Config = {
             # Config file
             'conf': '~/zuliprc',
         },
+
+    'VtZulipDriverStr' : 'VtZulipDriver',
+    'VtContextMinerStr' : 'VtContextMiner',
+    'VtInferenceEngineStr' : 'VtInferenceEngine',
+    'VtZResponderStr' : 'VtZResponder'
 }
 
-queue_collection = {
-    'VtZulipDriver': vt_zulip_driver_queue_,
-    'VtContextMiner': vt_context_miner_queue_,
-    'VtInferenceEngine': vt_inference_engine_queue_,
-    'ZResponder': z_responder_queue_
-}
+def get_config(key) :
+    return config.get('Config', key)
+
 

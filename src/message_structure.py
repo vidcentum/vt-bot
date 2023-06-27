@@ -30,33 +30,47 @@
 # */
 # /*========================END LICENSE NOTICE========================*/
 """
-import logging
-import zulip
-from src.ui_connectors.vt_zulip.message_handlers import create_zulip_client
+import json
 
-logger_ = logging.getLogger('vtBotLogger')
-client = create_zulip_client()
+class Context:
+    def __init__(self, persons, places, things):
+        self.persons = persons
+        self.places = places
+        self.things = things
+
+    def to_json(self):
+        return json.dumps(self.__dict__)
+
+    @classmethod
+    def from_json(cls, json_str):
+        data = json.loads(json_str)
+        return cls(data['persons'], data['places'], data['things'])
+
+    def __str__(self):
+        return f"Context: {self.persons}, {self.places}, {self.things}"
 
 
-# Add an emoji reaction
-def add_emoji(message_id, emoji_name):
-    request = {
-        "message_id": [message_id],
-        "emoji_name": emoji_name,
-    }
-    result = client.add_reaction(request)
-    logging.warning(result)
-    return result
+class ModelContext:
+    def __init__(self, timestamp, sender_email, sender_full_name, content, context, inference_engine_response):
+        self.timestamp = timestamp
+        self.sender_email = sender_email
+        self.sender_full_name = sender_full_name
+        self.content = content
+        self.context = context
+        self.inference_engine_response = inference_engine_response
+
+    def to_json(self):
+        return json.dumps(self.__dict__)
+
+    @classmethod
+    def from_json(cls, json_str):
+        data = json.loads(json_str)
+        context = Context.from_json(json.dumps(data['context']))
+        return cls(data['timestamp'], data['sender_email'], data['sender_full_name'], data['content'],
+                   context, data['inference_engine_response'])
+
+    def __str__(self):
+        return f"ModelContext: {self.timestamp}, {self.sender_email}, {self.sender_full_name}, {self.content}, {self.context}, {self.inference_engine_response}"
 
 
-# Remove an emoji reaction
-def remove_emoji(message_id, emoji_name):
-    request = {
-        "message_id": [message_id],
-        "emoji_name": emoji_name,
-    }
-    result = client.remove_reaction(request)
-    logging.warning(result)
-    return result
 
-# add_emoji(36561408,"octopus")
