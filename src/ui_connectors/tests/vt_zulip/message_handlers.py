@@ -1,0 +1,215 @@
+"""
+# /*==========================LICENSE NOTICE==========================*/
+# /*
+# * Copyright (c) 2023 Vidcentum. India.
+# * License: MIT. Refer to LICENSE file of the software package.
+# * Email: support@vidcentum.com
+# * Website: https://vidcentum.com
+# */
+# /* MIT License
+#
+#  Copyright (c) 2023 Vidcentum
+#
+#  Permission is hereby granted, free of charge, to any person obtaining a copy
+#  of this software and associated documentation files (the "Software"), to deal
+#  in the Software without restriction, including without limitation the rights
+#  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+#  copies of the Software, and to permit persons to whom the Software is
+#  furnished to do so, subject to the following conditions:
+#
+#  The above copyright notice and this permission notice shall be included in all
+#  copies or substantial portions of the Software.
+
+#  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+#  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+#  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+#  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+#  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+#  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+#  SOFTWARE.
+# */
+# /*========================END LICENSE NOTICE========================*/
+"""
+import logging
+import zulip
+import sched
+import time
+import json
+from config import settings
+from typing import Dict, Any,List
+
+logger_ = logging.getLogger('vtBotLogger')
+
+
+def create_zulip_client():
+    # Pass the path to your zuliprc file here.
+    z_client = zulip.Client(config_file=settings.Config['vt_zulip']['conf'])
+    logger_.info('Zulip client created :: ' + settings.Config['vt_zulip']['conf'])
+    return z_client
+
+
+client = create_zulip_client()
+
+
+# Conversion to schema.org json format
+def convert_to_schemaorg(messages: Dict[str, Any]) -> Dict[str, Any]:
+    formatted_messages = []
+    for message in messages['messages']:
+        formatted_message = {
+            "@context": "https://schema.org",
+            "@type": "Message",
+            "sender": message['sender_email'],
+            "dateSent": message['timestamp'],
+            "subject": message['subject'],
+            "content": message['content'],
+            "stream": message['display_recipient'],
+            "id": message['id'],
+        }
+        formatted_messages.append(formatted_message)
+    return {
+        "@context": "https://schema.org",
+        "@type": "DiscussionForumPosting",
+        "messages": formatted_messages
+    }
+
+
+class VtZulipDriver:
+
+    def __init__(self, queue_collection, logger):
+        self.logger_ = logger
+        self.zulip_driver_queue = queue_collection['VtZulipDriver']
+        self.context_miner_queue = queue_collection['VtContextMiner']
+        self.scheduler = sched.scheduler(time.time, time.sleep)
+
+        # Start the periodic timer for fetching messages
+        self.time_handler()
+
+    def time_handler(self):
+
+        self.run()
+
+        # Schedule the next message fetch after 5 minutes
+        self.scheduler.enter(300, 1, self.time_handler)
+
+        # Run the scheduler
+        self.scheduler.run()
+
+    def run(self):
+        try:
+            # Get messages from Zulip
+            messages = self.get_all_messages()
+
+            # Pass valid messages to the context miner queue
+            for message in messages:
+                try:
+                    json_message = json.loads(message)
+                    self.context_miner_queue.put_nowait(json_message)
+                except ValueError:
+                    self.logger_.warning(f"Ignoring malformed JSON message: {message}")
+        except Exception as e:
+            self.logger_.error(f"Error occurred while fetching messages: {str(e)}")
+
+    # Send a stream message
+    @staticmethod
+    def send_stream_message(stream_name, topic, content):
+
+        if client is None:
+            logging.error("Failed to create Zulip client")
+            return
+
+        request = {
+            "type": "stream",
+            "to": stream_name,
+            "topic": topic,
+            "content": content,
+        }
+        result = client.send_message(request)
+        if result["result"] == "success":
+            logging.info("Stream message sent successfully")
+        else:
+            logging.warning(result)
+        return result
+
+    # Send a direct message
+    @staticmethod
+    def send_direct_message(user_id, message_content):
+        if client is None:
+            logging.error("Failed to create Zulip client")
+            return
+
+        request = {
+            "type": "private",
+            "to": [user_id],
+            "content": message_content,
+        }
+        result = client.send_message(request)
+        if result["result"] == "success":
+            logging.info("Direct message sent successfully")
+        else:
+            logging.warning(result)
+        return result
+
+    # Edit a message
+    @staticmethod
+    def edit_message(message_id, new_content):
+        if client is None:
+            logging.error("Failed to create Zulip client")
+            return
+
+        request = {
+            "to": [message_id],
+            "content": new_content,
+        }
+        result = client.update_message(request)
+        if result["result"] == "success":
+            logging.info("Message edited successfully")
+        else:
+            logging.warning(result)
+
+        return result
+
+    # Get message from a certain stream
+    @staticmethod
+    def get_messages(sender: str, stream: str, num_messages: int = 100) -> Dict[str, Any]:
+        if client is None:
+            logging.error("Failed to create Zulip client")
+            return {}
+        logging.info(f"Fetching {num_messages} messages sent by '{sender}' to the stream '{stream}'")
+        # Get the last 'num_messages' sent by 'sender' to the 'stream'
+        request: Dict[str, Any] = {
+            "anchor": "newest",
+            "num_before": num_messages,
+            "num_after": 0,
+            "narrow": [
+                {"operator": "sender", "operand": sender},
+                {"operator": "stream", "operand": stream},
+            ],
+        }
+        result = client.get_messages(request)
+        if result["result"] == "success":
+            logging.info(f"Successfully fetched {len(result['messages'])} messages")
+        else:
+            logging.warning(result)
+        # return convert_to_schemaorg(result)
+        return result
+
+    # Get all messages
+    @staticmethod
+    def get_all_messages(num_messages: int = 100) -> [Dict[str, Any]]:
+        if client is None:
+            logging.error("Failed to create Zulip client")
+            return {}
+        logging.info(f"Fetching {num_messages} messages from all senders and streams")
+        # Get the last 'num_messages' from all senders and streams
+        request: Dict[str, Any] = {
+            "anchor": "newest",
+            "num_before": num_messages,
+            "num_after": 0,
+            "narrow": [],
+        }
+        result = client.get_messages(request)
+        if result["result"] == "success":
+            logging.info(f"Successfully fetched {len(result['messages'])} messages")
+        else:
+            logging.warning(result)
+        return convert_to_schemaorg(result)
