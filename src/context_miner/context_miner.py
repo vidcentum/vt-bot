@@ -59,18 +59,21 @@ class VtContextMiner:
             # m is a JSON (string)
             m_sz = self.myQ.get()
 
-            # Perform message manipulation or processing here
-            m_j = json.load(m_sz)
+            try:
+                # Perform message manipulation or processing here
+                m_j = json.load(m_sz)
 
-            # Assuming json_string() is defined elsewhere
-            mm_sz = self.json_string(m_j)
+                # Assuming json_string() is defined elsewhere
+                mm_sz = self.json_string(m_j)
 
-            # M_sz is JSON (Schema.org)
-            M_sz = self.miner(mm_sz)
+                # M_sz is JSON (Schema.org)
+                M_sz = self.miner(mm_sz)
+
+                self.dtQ.put_nowait(M_sz)
+
+            except Exception as exception:
+                self.logger_.exception(exception)
 
 
-            self.dtQ.asyncSend(M_sz)
 
-
-            self.dtQ.put(M_sz)
 

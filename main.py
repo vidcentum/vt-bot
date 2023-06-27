@@ -122,13 +122,13 @@ def vt_inference_engine_thread_fn():
 
 
 #Define zulip responder thread function
-# def z_responder_thread_fn():
-#     while True:
-#         z_responder = VtZulipDriver(queue_collection, logger_)
-#         logger_.info('Starting Zulip Responder')
-#         z_responder.run()
-#         logger_.error('Zulip Responder restarted')
-#         time.sleep(3)
+def z_responder_thread_fn():
+    while True:
+        z_responder = VtZulipDriver(queue_collection, logger_)
+        logger_.info('Starting Zulip Responder')
+        z_responder.run()
+        logger_.error('Zulip Responder restarted')
+        time.sleep(3)
 
 
 # Start the zulip driver thread
@@ -148,12 +148,12 @@ with vt_inference_engine_thread_lock_:
     if vt_inference_engine_thread_ is None:
         vt_inference_engine_thread_ = threading.Thread(target=vt_inference_engine_thread_fn)
         vt_inference_engine_thread_.start()
-#
-# # Start zulip responder thread
-# with z_responder_thread_lock_:
-#     if z_responder_thread_ is None:
-#         z_responder_thread_ = threading.Thread(target=z_responder_thread_fn)
-#         z_responder_thread_.start()
+
+# Start zulip responder thread
+with z_responder_thread_lock_:
+    if z_responder_thread_ is None:
+        z_responder_thread_ = threading.Thread(target=z_responder_thread_fn)
+        z_responder_thread_.start()
 
 # Join the zulip driver thread
 with vt_zulip_driver_thread_lock_:
@@ -170,10 +170,10 @@ with vt_inference_engine_thread_lock_:
     if vt_inference_engine_thread_ is not None:
         vt_inference_engine_thread_.join()
 
-# # Join the zulip responder thread
-# with z_responder_thread_lock_:
-#     if z_responder_thread_ is not None:
-#         z_responder_thread_.join()
+# Join the zulip responder thread
+with z_responder_thread_lock_:
+    if z_responder_thread_ is not None:
+        z_responder_thread_.join()
         
 def test_z_handlers():
     zmc.create_zulip_client()
