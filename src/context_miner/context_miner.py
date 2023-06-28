@@ -74,6 +74,9 @@ class VtContextMiner:
             except Exception as exception:
                 self.logger_.exception(exception)
 
+            finally:
+                pass
+
 
 
 
