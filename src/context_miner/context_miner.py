@@ -38,7 +38,7 @@ from typing import Dict
 class VtContextMiner:
     def __init__(self, queue_collection: Dict[str, Queue], logger):
         self.myQ: Queue = queue_collection["VtContextMiner"]
-        self.dtQ: Queue = queue_collection["DtStub"]
+        self.dtQ: Queue = queue_collection["VtInferenceEngine"]
         self.logger_ = logger
 
     def miner(inputStr):
@@ -73,6 +73,9 @@ class VtContextMiner:
 
             except Exception as exception:
                 self.logger_.exception(exception)
+
+            finally:
+                pass
 
 
 

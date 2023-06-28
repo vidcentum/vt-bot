@@ -36,7 +36,7 @@ import sched
 import time
 import json
 from config import settings
-from typing import Dict, Any,List
+from typing import Dict, Any
 
 logger_ = logging.getLogger('vtBotLogger')
 
@@ -80,6 +80,7 @@ class VtZulipDriver:
         self.zulip_driver_queue = queue_collection['VtZulipDriver']
         self.context_miner_queue = queue_collection['VtContextMiner']
         self.scheduler = sched.scheduler(time.time, time.sleep)
+        self.last_fetched_message_id = 0  # Initialize the last fetched message ID
 
         # Start the periodic timer for fetching messages
         self.time_handler()
@@ -89,15 +90,17 @@ class VtZulipDriver:
         self.run()
 
         # Schedule the next message fetch after 5 minutes
-        self.scheduler.enter(300, 1, self.time_handler)
+        self.scheduler.enter(30, 1, self.time_handler)
 
         # Run the scheduler
         self.scheduler.run()
 
     def run(self):
         try:
-            # Get messages from Zulip
-            messages = self.get_all_messages()
+            # Get messages from Zulip since the last fetched message ID
+            messages = self.get_all_messages(self.last_fetched_message_id)
+            if not messages:
+                self.logger_.info("No new messages found.")
 
             # Pass valid messages to the context miner queue
             for message in messages:
@@ -106,8 +109,37 @@ class VtZulipDriver:
                     self.context_miner_queue.put_nowait(json_message)
                 except ValueError:
                     self.logger_.warning(f"Ignoring malformed JSON message: {message}")
+
+            if messages:
+                # Update the last fetched message ID
+                last_message = messages[-1]
+                self.last_fetched_message_id = last_message['id']
+
         except Exception as e:
             self.logger_.error(f"Error occurred while fetching messages: {str(e)}")
+
+    # Get all messages
+    @staticmethod
+    def get_all_messages(last_fetched_message_id: int, num_messages: int = 100) -> [Dict[str, Any]]:
+        if client is None:
+            logging.error("Failed to create Zulip client")
+            return {}
+        logging.info(f"Fetching {num_messages} messages from all senders and streams")
+        # Get the last 'num_messages' from all senders and streams after the last fetched message ID
+        request: Dict[str, Any] = {
+            "anchor": "newest",
+            "num_before": num_messages,
+            "num_after": 0,
+            "narrow": [],
+            "use_first_unread_anchor": True,
+            "last_fetched_message_id": last_fetched_message_id
+        }
+        result = client.get_messages(request)
+        if result["result"] == "success":
+            logging.info(f"Successfully fetched {len(result['messages'])} messages")
+        else:
+            logging.warning(result)
+        return convert_to_schemaorg(result)
 
     # Send a stream message
     @staticmethod
@@ -190,26 +222,5 @@ class VtZulipDriver:
             logging.info(f"Successfully fetched {len(result['messages'])} messages")
         else:
             logging.warning(result)
-        # return convert_to_schemaorg(result)
+        # convert_to_schemaorg(result)
         return result
-
-    # Get all messages
-    @staticmethod
-    def get_all_messages(num_messages: int = 100) -> [Dict[str, Any]]:
-        if client is None:
-            logging.error("Failed to create Zulip client")
-            return {}
-        logging.info(f"Fetching {num_messages} messages from all senders and streams")
-        # Get the last 'num_messages' from all senders and streams
-        request: Dict[str, Any] = {
-            "anchor": "newest",
-            "num_before": num_messages,
-            "num_after": 0,
-            "narrow": [],
-        }
-        result = client.get_messages(request)
-        if result["result"] == "success":
-            logging.info(f"Successfully fetched {len(result['messages'])} messages")
-        else:
-            logging.warning(result)
-        return convert_to_schemaorg(result)
