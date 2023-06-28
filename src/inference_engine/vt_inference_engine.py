@@ -40,7 +40,6 @@ class VtInferenceEngine():
 
         # this is the logger object instantiated in the main file and passed to the stub
         self.logger_ = logger
-        # TODO logging all activity correctly
         
         # TODO create a config file with all of the relevant names for the queues and then read from the config file instead of hardcoding the names
 
@@ -49,23 +48,24 @@ class VtInferenceEngine():
 
         # this Queue object will be used to send objects to the Zulip Driver
         self.VtZulipDriver_Q_ = queue_collection['VtZulipDriver']
+
+        self.logger_.info("VtInferenceEngine successfully constructed")
         
         
     def run(self):
 
-        # checking if the queues have been initialised before proceeding
-        if (self.VtInferenceEngine_Q_==None or self.VtZulipDriver_Q_==None):
-            # TODO handle exception for uninitialised or wrongly initialised queues
-            return
+        # checking if the queues have been initialised before proceeding and raising an error if they haven't been initialised appro
+        if not (isinstance(self.VtInferenceEngine_Q_, Queue) and isinstance(self.VtZulipDriver_Q_, Queue)):
+            self.logger_.error("Queue objects incorrectly initialised")
+            raise ValueError("Queue objects incorrectly initialised")
+        
+        self.logger_.info("Queues correctly initialised, entering execution loop")
 
         while True:
 
             # using a blocking get function to receive input from the context miner through the queue
             context = self.VtInferenceEngine_Q_.get()
-
-            # closing the stub if recieved "quit"
-            if (context == "quit"):
-                break
+            self.logger_.info("Context collected")
 
             """
             some processing starts here, for now we are returning the context as is to the zulip driver
@@ -76,4 +76,5 @@ class VtInferenceEngine():
             """
 
             # send the processed data to the zulip driver
-            self.VtZulipDriver_Q_.put(processed_output)
+            self.VtZulipDriver_Q_.put_nowait(processed_output)
+            self.logger_.info("Output sent")
