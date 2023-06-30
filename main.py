@@ -38,10 +38,10 @@ import threading
 import time
 from threading import Lock
 from logging.config import fileConfig as vtLogCfg
-from src.ui_connectors.tests.vt_zulip import message_handlers as zmc
+from src.ui_connectors.vt_zulip import message_handlers as zmc
 from src.context_miner.context_miner import VtContextMiner
 from src.inference_engine.vt_inference_engine import VtInferenceEngine
-from src.ui_connectors.tests.vt_zulip.message_handlers import VtZulipDriver
+from src.ui_connectors.vt_zulip.message_handlers import VtZulipDriver
 
 # Log file ../logs
 app_root_ = os.path.dirname(os.path.abspath(__file__))
