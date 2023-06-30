@@ -33,6 +33,13 @@
 
 from queue import Queue
 from logging import Logger
+import sys
+import os
+# importing the config file using relative paths
+current_dir = os.getcwd()
+relative_path = os.path.join(current_dir, "../../")
+sys.path.append(relative_path)
+from config.settings import Config
 
 class VtInferenceEngine():
     
@@ -44,10 +51,10 @@ class VtInferenceEngine():
         # TODO create a config file with all of the relevant names for the queues and then read from the config file instead of hardcoding the names
 
         # this Queue object will be receiving context from the Context Miner
-        self.VtInferenceEngine_Q_ = queue_collection['VtInferenceEngine']
+        self.VtInferenceEngine_Q_ = queue_collection[Config['VtInferenceEngineStr']]
 
         # this Queue object will be used to send objects to the Zulip Driver
-        self.VtZulipDriver_Q_ = queue_collection['VtZulipDriver']
+        self.VtZulipDriver_Q_ = queue_collection[Config['VtZulipDriverStr']]
 
         self.logger_.info("VtInferenceEngine successfully constructed")
         
