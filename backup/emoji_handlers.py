@@ -32,7 +32,7 @@
 """
 import logging
 import zulip
-from src.ui_connectors.tests.vt_zulip.message_handlers import create_zulip_client
+from src.ui_connectors.vt_zulip.message_handlers import create_zulip_client
 
 logger_ = logging.getLogger('vtBotLogger')
 client = create_zulip_client()
