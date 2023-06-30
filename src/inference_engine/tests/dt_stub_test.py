@@ -35,9 +35,6 @@ vt_inference_engine_queue_.put(dummy_input)
 if (vt_zulip_driver_queue_.get(timeout=2) == dummy_input):
     # if the zulip driver queue gets the dummy input then the test was successful because we aren't doing any processing for now
     print("Stub is working!")
-
-    # closing the stub by sending a signal through the main thread
-    vt_inference_engine_queue_.put("quit")
 else:
     # a timeout of 2 seconds has been given to the get function in the if statement, this means that if the dummy innput doesn't reach the zulip driver within those 2 seconds then the stub has failed
     print("Stub failed!")
