@@ -35,8 +35,15 @@ import zulip
 import sched
 import time
 import json
+from src.bot.message_interface.action_message import direct_message_action
+from src.bot.message_interface.action_message import stream_message_action
+from src.bot.message_interface.action_message import edit_message_action
+from src.bot.message_interface.action_message import get_message_action
+from src.bot.message_interface.action_message import get_all_message_action
 from config import settings
+from config.settings import Config
 from typing import Dict, Any
+
 
 logger_ = logging.getLogger('vtBotLogger')
 
@@ -83,8 +90,8 @@ class VtZulipDriver:
 
     def __init__(self, queue_collection, logger):
         self.logger_ = logger
-        self.zulip_driver_queue = queue_collection['VtZulipDriver']
-        self.context_miner_queue = queue_collection['VtContextMiner']
+        self.zulip_driver_queue = queue_collection[Config['VtZulipDriverStr']]
+        self.context_miner_queue = queue_collection[Config['VtContextMinerStr']]
         self.scheduler = sched.scheduler(time.time, time.sleep)
         self.last_fetched_message_id = 0  # Initialize the last fetched message ID
 
@@ -146,7 +153,8 @@ class VtZulipDriver:
             logging.info(f"Successfully fetched {len(result['messages'])} messages")
         else:
             logging.warning(result)
-        return convert_to_schemaorg(result)
+        result_json = get_all_message_action.VtGetAllMessagesAction().to_json()
+        return result_json
 
     # Sends a stream message using the Zulip client with the provided stream name, topic, and content
     @staticmethod
@@ -167,7 +175,8 @@ class VtZulipDriver:
             logging.info("Stream message sent successfully")
         else:
             logging.warning(result)
-        return result
+        result_json = stream_message_action.VtStreamMessageAction().to_json()
+        return result_json
 
     # Sends a direct message using the Zulip client to the specified user ID with the provided message content.
     @staticmethod
@@ -186,7 +195,8 @@ class VtZulipDriver:
             logging.info("Direct message sent successfully")
         else:
             logging.warning(result)
-        return result
+        result_json = direct_message_action.VtDirectMessageAction().to_json()
+        return result_json
 
     # Edits a message using the Zulip client with the specified message ID and new content.
     @staticmethod
@@ -205,7 +215,8 @@ class VtZulipDriver:
         else:
             logging.warning(result)
 
-        return result
+        result_json = edit_message_action.VtEditMessageAction().to_json()
+        return result_json
 
     # Retrieves messages from the Zulip client sent by a specific sender to a particular stream, with an optional
     # limit on the number of messages
@@ -230,7 +241,7 @@ class VtZulipDriver:
             logging.info(f"Successfully fetched {len(result['messages'])} messages")
         else:
             logging.warning(result)
-        # convert_to_schemaorg(result)
-        return result
+        result_json = get_message_action.VtGetMessagesAction().to_json()
+        return result_json
 
 

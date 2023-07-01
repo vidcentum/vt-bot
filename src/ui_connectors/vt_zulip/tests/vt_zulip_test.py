@@ -31,14 +31,19 @@
 # /*========================END LICENSE NOTICE========================*/
 """
 import logging
+import os
 import sys
 import threading
 import time
 from queue import Queue
-import os
+from config.settings import Config
 from src.ui_connectors.vt_zulip.message_handlers import VtZulipDriver
 
-os.environ['PYTHONPATH'] = '../vt_zulip'
+# vt_zulip_path = os.path.abspath('../vt_zulip')
+# sys.path.append(vt_zulip_path)
+current_dir = os.getcwd()
+relative_path = os.path.join(current_dir, "../../../")
+sys.path.append(relative_path)
 
 logger_ = logging.getLogger('vtBotLogger')
 
@@ -46,10 +51,9 @@ logger_ = logging.getLogger('vtBotLogger')
 vt_zulip_driver_queue_ = Queue()
 vt_context_miner_queue_ = Queue()
 vt_inference_engine_queue_ = Queue()
-queue_collection = {'VtZulipDriver': vt_zulip_driver_queue_,
-                    'VtContextMiner': vt_context_miner_queue_,
-                    'VtInferenceEngine': vt_inference_engine_queue_}
-
+queue_collection = {Config['VtZulipDriverStr']: vt_zulip_driver_queue_,
+                    Config['VtContextMinerStr']: vt_context_miner_queue_,
+                    Config['VtInferenceEngineStr']: vt_inference_engine_queue_}
 
 # Function for the thread to target, this will not run infinitely, only to see if the transfer between threads
 # is taking place
@@ -62,13 +66,13 @@ def vt_zulip_driver_thread_fn():
 vt_zulip_driver_thread_ = threading.Thread(target=vt_zulip_driver_thread_fn)
 vt_zulip_driver_thread_.start()
 
+
+time.sleep(2)
 # Simulating the zulip driver thread which gets the message from zulip server and posts it to the context miner queue
 dummy_input = VtZulipDriver.get_all_messages(0)
 
 vt_context_miner_queue_.put_nowait(dummy_input)
 
-# Sleeping for 3 seconds until the context miner thread completes its execution
-time.sleep(3)
 
 if vt_context_miner_queue_.get == dummy_input:
     # if the context miner queue gets the dummy input then the test was successful
