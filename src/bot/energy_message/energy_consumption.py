@@ -1,6 +1,6 @@
 import json
 
-class EnergyConsumptionDetails:
+class VtEnergyConsumptionDetails:
     """
     Represents energy consumption details.
 
