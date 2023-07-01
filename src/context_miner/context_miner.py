@@ -34,11 +34,12 @@
 import json
 from queue import Queue
 from typing import Dict
+from config.config_helper import get_config
 
 class VtContextMiner:
     def __init__(self, queue_collection: Dict[str, Queue], logger):
-        self.myQ: Queue = queue_collection["VtContextMiner"]
-        self.dtQ: Queue = queue_collection["VtInferenceEngine"]
+        self.myQ: Queue = queue_collection[get_config("VtContextMinerStr")]
+        self.dtQ: Queue = queue_collection[get_config("VtInferenceEngineStr")]
         self.logger_ = logger
 
     def miner(inputStr):

@@ -35,8 +35,15 @@ import zulip
 import sched
 import time
 import json
+from src.bot.message_interface.action_message import direct_message_action
+from src.bot.message_interface.action_message import stream_message_action
+from src.bot.message_interface.action_message import edit_message_action
+from src.bot.message_interface.action_message import get_message_action
+from src.bot.message_interface.action_message import get_all_message_action
 from config import settings
+from config.settings import Config
 from typing import Dict, Any
+
 
 logger_ = logging.getLogger('vtBotLogger')
 
@@ -75,10 +82,16 @@ def convert_to_schemaorg(messages: Dict[str, Any]) -> Dict[str, Any]:
 
 class VtZulipDriver:
 
+    """
+    VtZulipDriver is a driver class for interacting with the Zulip chat platform, providing methods to fetch, send, and
+    edit messages. It uses a scheduler to periodically fetch new messages and passes valid messages to a context miner
+    queue.
+    """
+
     def __init__(self, queue_collection, logger):
         self.logger_ = logger
-        self.zulip_driver_queue = queue_collection['VtZulipDriver']
-        self.context_miner_queue = queue_collection['VtContextMiner']
+        self.zulip_driver_queue = queue_collection[Config['VtZulipDriverStr']]
+        self.context_miner_queue = queue_collection[Config['VtContextMinerStr']]
         self.scheduler = sched.scheduler(time.time, time.sleep)
         self.last_fetched_message_id = 0  # Initialize the last fetched message ID
 
@@ -118,7 +131,8 @@ class VtZulipDriver:
         except Exception as e:
             self.logger_.error(f"Error occurred while fetching messages: {str(e)}")
 
-    # Get all messages
+    # Retrieves a specified number of messages from all senders and streams, starting from the last fetched message ID,
+    # and returns the result in a specific format
     @staticmethod
     def get_all_messages(last_fetched_message_id: int, num_messages: int = 100) -> [Dict[str, Any]]:
         if client is None:
@@ -139,9 +153,10 @@ class VtZulipDriver:
             logging.info(f"Successfully fetched {len(result['messages'])} messages")
         else:
             logging.warning(result)
-        return convert_to_schemaorg(result)
+        result_json = get_all_message_action.VtGetAllMessagesAction().to_json()
+        return result_json
 
-    # Send a stream message
+    # Sends a stream message using the Zulip client with the provided stream name, topic, and content
     @staticmethod
     def send_stream_message(stream_name, topic, content):
 
@@ -160,9 +175,10 @@ class VtZulipDriver:
             logging.info("Stream message sent successfully")
         else:
             logging.warning(result)
-        return result
+        result_json = stream_message_action.VtStreamMessageAction().to_json()
+        return result_json
 
-    # Send a direct message
+    # Sends a direct message using the Zulip client to the specified user ID with the provided message content.
     @staticmethod
     def send_direct_message(user_id, message_content):
         if client is None:
@@ -179,9 +195,10 @@ class VtZulipDriver:
             logging.info("Direct message sent successfully")
         else:
             logging.warning(result)
-        return result
+        result_json = direct_message_action.VtDirectMessageAction().to_json()
+        return result_json
 
-    # Edit a message
+    # Edits a message using the Zulip client with the specified message ID and new content.
     @staticmethod
     def edit_message(message_id, new_content):
         if client is None:
@@ -198,9 +215,11 @@ class VtZulipDriver:
         else:
             logging.warning(result)
 
-        return result
+        result_json = edit_message_action.VtEditMessageAction().to_json()
+        return result_json
 
-    # Get message from a certain stream
+    # Retrieves messages from the Zulip client sent by a specific sender to a particular stream, with an optional
+    # limit on the number of messages
     @staticmethod
     def get_messages(sender: str, stream: str, num_messages: int = 100) -> Dict[str, Any]:
         if client is None:
@@ -222,7 +241,7 @@ class VtZulipDriver:
             logging.info(f"Successfully fetched {len(result['messages'])} messages")
         else:
             logging.warning(result)
-        # convert_to_schemaorg(result)
-        return result
+        result_json = get_message_action.VtGetMessagesAction().to_json()
+        return result_json
 
 

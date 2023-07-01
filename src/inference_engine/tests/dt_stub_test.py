@@ -3,18 +3,24 @@ import threading
 import logging
 import time
 import sys
-sys.path.append('/home/garth/WSL_files/PS/vt-bot/src/inference_engine')
-from vt_inference_engine import VtInferenceEngine
+import os
+# importing the vt_inference_engine and config files using relative paths
+current_dir = os.getcwd()
+relative_path = os.path.join(current_dir, "../../../")
+sys.path.append(relative_path)
+from src.inference_engine.vt_inference_engine import VtInferenceEngine
+from config.settings import Config
 
+# initailising the logger
 logger_ = logging.getLogger('vtBotLogger')
 
 # creating the queues and putting them into the queue_collections dictionary
 vt_zulip_driver_queue_ = Queue()
 vt_context_miner_queue_ = Queue()
 vt_inference_engine_queue_ = Queue()
-queue_collection = {'VtZulipDriver': vt_zulip_driver_queue_,
-                    'VtContextMiner': vt_context_miner_queue_,
-                    'VtInferenceEngine': vt_inference_engine_queue_}
+queue_collection = {Config['VtZulipDriverStr']: vt_zulip_driver_queue_,
+                    Config['VtContextMinerStr']: vt_context_miner_queue_,
+                    Config['VtInferenceEngineStr']: vt_inference_engine_queue_}
 
 
 # Function for the thread to target, this will not run infinitely, only to see if the transfer between threads is taking place

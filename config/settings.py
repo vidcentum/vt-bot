@@ -46,7 +46,4 @@ Config = {
     'VtZResponderStr' : 'VtZResponder'
 }
 
-def get_config(key) :
-    return config.get('Config', key)
-
 
