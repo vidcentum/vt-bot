@@ -35,10 +35,17 @@ import sys
 import threading
 import time
 from queue import Queue
+import sys
 import os
 
-os.environ['PYTHONPATH'] = '../context_miner'
-import context_miner
+
+current_dir = os.getcwd()
+relative_path = os.path.join(current_dir, "../../../")
+sys.path.append(relative_path)
+
+from config.config_helper import get_config
+from src.context_miner.context_miner import VtContextMiner
+
 
 logger_ = logging.getLogger('vtBotLogger')
 
@@ -52,7 +59,7 @@ queue_collection = {'VtZulipDriver': vt_zulip_driver_queue_,
 
 
 # Function for the thread to target, this will not run infinitely, only to see if the transfer between threads is taking place
-def vt_context_miner_thread_fn():2
+def vt_context_miner_thread_fn():
     vt_context_miner = VtContextMiner(queue_collection, logger_)
     logger_.info('starting context miner')
     vt_context_miner.run()
