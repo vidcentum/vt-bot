@@ -39,8 +39,9 @@ from queue import Queue
 from config.settings import Config
 from src.ui_connectors.vt_zulip.message_handlers import VtZulipDriver
 
-vt_zulip_path = os.path.abspath('../vt_zulip')
-sys.path.append(vt_zulip_path)
+current_dir = os.getcwd()
+relative_path = os.path.join(current_dir, "../../")
+sys.path.append(relative_path)
 
 logger_ = logging.getLogger('vtBotLogger')
 
