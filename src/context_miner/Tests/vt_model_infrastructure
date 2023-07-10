@@ -30,6 +30,7 @@
 # */
 # /*========================END LICENSE NOTICE========================*/
 """
+
 from transformers import AutoModelForSequenceClassification, AutoTokenizer, pipeline
 
 model_name = "distilbert-base-uncased"
