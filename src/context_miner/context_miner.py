@@ -34,6 +34,14 @@
 import json
 from queue import Queue
 from typing import Dict
+import os
+import sys
+
+
+current_dir = os.getcwd()
+relative_path = os.path.join(current_dir, "../../")
+sys.path.append(relative_path)
+
 from config.config_helper import get_config
 
 class VtContextMiner:
@@ -44,10 +52,10 @@ class VtContextMiner:
 
     def miner(inputStr):
         #extract context
-        pass
+        return inputStr
 
     def json_string(json_object):
-        pass
+        return json_object
 
     def run(self):
 

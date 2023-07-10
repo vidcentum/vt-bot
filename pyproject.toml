@@ -108,6 +108,9 @@ homepage = "https://vidcentum.com/"
   zulip = "^0.8.2"
   zulip-bots = "^0.8.2"
   zulip-botserver = "^0.8.2"
+  torch = "^2.0.1"
+  transformers = "^4.30.2"
+  datasets = "^2.13.1"
 
     [tool.poetry.dependencies.celery]
     version = ">=4.4.5,<6.0.0"
