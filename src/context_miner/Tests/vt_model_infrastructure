@@ -31,17 +31,57 @@
 # /*========================END LICENSE NOTICE========================*/
 """
 
-from transformers import AutoModelForSequenceClassification, AutoTokenizer, pipeline
+import logging
+from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-model_name = "distilbert-base-uncased"
 
-# Load the tokenizer
-tokenizer = AutoTokenizer.from_pretrained(model_name)
+def load_model(model_name):
+    try:
+        # Load the tokenizer
+        tokenizer = AutoTokenizer.from_pretrained(model_name)
 
-# Instantiate the model
-model = AutoModelForSequenceClassification.from_pretrained(model_name)
+        # Instantiate the model
+        model = AutoModelForSequenceClassification.from_pretrained(model_name)
 
-# Use the instantiated model
-classifier = pipeline("text-classification", model=model, tokenizer=tokenizer)
-result = classifier("This is a sample sentence.")
-print(result)
+        return tokenizer, model
+    except Exception as e:
+        raise ValueError(f"Failed to load model: {str(e)}")
+
+
+def predict_sentence(sentences, tokenizers, models):
+    # Tokenize the input sentence
+    inputs = tokenizers(sentences, return_tensors="pt")
+
+    # Forward pass through the model
+    outputs = models(**inputs)
+
+    # Get the predicted label
+    predicted_label = outputs.logits.argmax().item()
+    # Return the predicted label
+    return predicted_label
+
+
+if __name__ == "__main__":
+    model_name = "distilbert-base-uncased"
+
+    # Load the model
+    tokenizer, model = load_model(model_name)
+
+    # Configure logging
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    logger = logging.getLogger()
+
+    # Example corpus
+    corpus = [
+        "At what time did energy consumption peak today?",
+        "At what time did energy consumption peak this week?",
+        "At what time did energy consumption peak this month?",
+        # Add more sentences from the corpus as needed
+    ]
+
+    # Predict labels for each sentence in the corpus
+    for sentence in corpus:
+        predicted_label = predict_sentence(sentence, tokenizer, model)
+        logger.info(f"Sentence: {sentence}")
+        logger.info(f"Predicted label: {predicted_label}")
+        logger.info("---")
