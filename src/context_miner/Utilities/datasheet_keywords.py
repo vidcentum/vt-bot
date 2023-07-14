@@ -58,6 +58,7 @@ def extract_keywords(question):
     keywords = [token[0] for token in tagged_tokens if token[1] in allowed_tags]
     return keywords
 
+#Read the energy corpus text file from the drive and store each question in the corpus array
 corpus=[]
 energy_textfile = '/content/drive/MyDrive/energy_corpus.txt'
 with open(energy_textfile, 'r', newline='') as file:
