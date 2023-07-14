@@ -1,0 +1,85 @@
+"""
+# /*==========================LICENSE NOTICE==========================*/
+# /*
+# * Copyright (c) 2023 Vidcentum. India.
+# * License: MIT. Refer to LICENSE file of the software package.
+# * Email: support@vidcentum.com
+# * Website: https://vidcentum.com
+# */
+# /* MIT License
+#
+#  Copyright (c) 2023 Vidcentum
+#
+#  Permission is hereby granted, free of charge, to any person obtaining a copy
+#  of this software and associated documentation files (the "Software"), to deal
+#  in the Software without restriction, including without limitation the rights
+#  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+#  copies of the Software, and to permit persons to whom the Software is
+#  furnished to do so, subject to the following conditions:
+#
+#  The above copyright notice and this permission notice shall be included in all
+#  copies or substantial portions of the Software.
+
+#  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+#  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+#  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+#  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+#  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+#  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+#  SOFTWARE.
+# */
+# /*========================END LICENSE NOTICE========================*/
+"""
+import csv
+import nltk
+nltk.download('punkt')
+nltk.download('stopwords')
+nltk.download('wordnet')
+nltk.download('averaged_perceptron_tagger')
+from nltk.tokenize import word_tokenize
+from nltk.corpus import stopwords
+from nltk.stem import WordNetLemmatizer
+from nltk.tag import pos_tag
+from nltk.chunk import ne_chunk
+
+# Mount Google Drive
+from google.colab import drive
+drive.mount("/content/drive", force_remount=True)
+
+# Define the function to extract and tag keywords
+def extract_keywords(question):
+    tokens = word_tokenize(question.lower())
+    stop_words = set(stopwords.words('english'))
+    filtered_tokens = [token for token in tokens if token not in stop_words]
+    lemmatizer = WordNetLemmatizer()
+    lemmatized_tokens = [lemmatizer.lemmatize(token) for token in filtered_tokens]
+    tagged_tokens = nltk.pos_tag(lemmatized_tokens)
+    allowed_tags = ['NN', 'NNS', 'NNP', 'NNPS', 'VB', 'VBD', 'VBG', 'VBN', 'VBP', 'VBZ', 'JJ', 'JJR', 'JJS', 'RB', 'RBR', 'RBS']
+    keywords = [token[0] for token in tagged_tokens if token[1] in allowed_tags]
+    return keywords
+
+corpus=[]
+energy_textfile = '/content/drive/MyDrive/energy_corpus.txt'
+with open(energy_textfile, 'r', newline='') as file:
+    for line in file:
+        # Remove leading/trailing whitespaces and add the sentence to the corpus
+        sentence = line.strip()
+        if sentence:
+            corpus.append(sentence)
+
+# Create a CSV file and write the tagged keywords to it
+csv_file = '/content/drive/MyDrive/testlabel.csv'
+
+with open(csv_file, 'w', newline='') as file:
+    writer = csv.writer(file)
+
+    num_keyword_cols = 12
+
+    header = ['Questions'] + [f'Keyword {i + 1}' for i in range(num_keyword_cols)]
+    writer.writerow(header)
+
+    for question in corpus:
+        keywords = extract_keywords(question)
+        row = [question] + keywords
+        writer.writerow(row)
+
